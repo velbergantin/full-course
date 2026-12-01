@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Full Course helps physio and chiro clinics follow up on missed visits and keep plans of care on track.">
+<title>Full Course · Clinic retention</title>
+<style>
+:root{--ground:#f6f8f7;--white:#fff;--line:#dde5e2;--ink:#15302b;--muted:#4f6660;--teal:#0f7c6e;--coral:#e8604c;--amber:#c98a12;--shadow:0 8px 24px #15302b0a;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}h1,h2,h3,p{margin:0}h1,h2,h3,.logo{font-family:"Segoe UI Variable Display","SF Pro Rounded",Nunito,system-ui,sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1.13}h1{font-size:clamp(2.65rem,6vw,5.3rem);max-width:12ch}h2{font-size:clamp(1.9rem,4vw,3rem);margin-bottom:14px}h3{font-size:1.2rem}a{color:var(--teal);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}:focus-visible{outline:3px solid var(--teal);outline-offset:4px}[hidden]{display:none!important}
+.wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}header{position:sticky;top:0;z-index:2;background:var(--ground);border-bottom:1px solid var(--line)}nav,.nav-links,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:12px}nav{justify-content:space-between;padding-block:14px}.nav-links{gap:clamp(10px,3vw,30px)}nav a{text-decoration:none;font-weight:650}.logo{font-size:1.4rem;color:var(--ink);display:flex;align-items:center;gap:8px}.logo::before{content:"";width:15px;height:15px;background:var(--teal);border-radius:50%;box-shadow:inset 0 0 0 4px #ffffffad}
+section{padding-block:52px;scroll-margin-top:90px}.hero{padding-top:clamp(42px,8vw,105px)}.hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);align-items:center;gap:clamp(24px,7vw,95px)}.eyebrow{color:var(--teal);font-size:.76rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px}.lede{color:var(--muted);max-width:53ch;margin:20px 0 24px;font-size:1.08rem}.button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 15px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--teal);text-decoration:none;font-weight:700}.primary{background:var(--teal);color:#fff;border-color:var(--teal)}.hero-stack{display:grid;gap:10px;padding:12px 0}.hero-stack .card:first-child{transform:rotate(-3deg);margin-right:12px}.hero-stack .card:last-child{transform:rotate(3deg);margin-left:12px}
+.stats,.evidence,.workflows{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:44px 0 0}.stats div,.tile,.queue,.card,.pilot,.workflow{background:var(--white);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.stats div,.tile,.workflow{padding:17px}.stats dt,.muted,.caption{color:var(--muted)}.stats dd{margin:3px 0 0;font:700 clamp(1rem,3vw,1.75rem)/1.25 var(--mono)}.risk-text,.money{color:#a93d2e}.money,time{font-family:var(--mono)}.evidence,.workflows{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{display:grid;gap:12px;align-content:start}.tile strong{font-size:1.15rem;line-height:1.4}
+.demo{border-block:1px solid var(--line);background:#edf3f0}.demo-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:22px}.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.group{min-width:0}.group h3{margin-bottom:9px}.group .card+.card{margin-top:8px}.card{position:relative;padding:14px 14px 14px 19px;width:100%;text-align:left;color:var(--ink);min-width:0}.card::before{position:absolute;content:"";width:11px;height:16px;left:-1px;top:calc(50% - 8px);background:var(--notch,var(--ground));border:1px solid var(--line);border-left:0;border-radius:0 12px 12px 0}.board .card{--notch:#edf3f0}.card.risk{border-color:var(--coral)}button.card:hover,.action:hover{border-color:var(--teal)}.card-name{display:block;font-weight:750}.card-count,.stamp{display:block;color:var(--muted);font-size:.78rem}.stamp{margin-top:6px;font-weight:700}.risk .stamp{display:table;background:#ffede9;border-left:3px solid var(--coral);color:#983426;padding:2px 6px}.punches,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.punches{margin:10px 0}.legend{gap:8px 15px;margin-top:10px;color:var(--muted);font-size:.82rem}.legend span{display:inline-flex;align-items:center;gap:5px}.punch{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid #78938b;border-radius:50%;flex:none}.punch.attended{background:var(--teal);border-color:var(--teal);animation:punch .25s ease-out}.punch.no_show,.punch.late_cancel{border:2px solid var(--coral);color:#983426}.punch.late_cancel{font-size:14px;line-height:1}@keyframes punch{from{scale:.65}to{scale:1}}@media(prefers-reduced-motion:reduce){.punch.attended{animation:none}}
+.queue{padding:15px}.queue h3{margin-bottom:4px}.queue-list{display:grid;gap:7px;margin-top:12px}.action{width:100%;text-align:left;background:var(--ground);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;display:grid;gap:4px}.badge{display:inline-block;width:fit-content;padding:2px 6px;border-radius:5px;background:#e2f1ed;color:#14594e;font-size:.72rem;font-weight:750}.badge.soon{background:#fff2d6;color:#744c00;border-left:2px solid var(--amber)}.action time,.action .muted{font-size:.78rem}.tools{margin-top:24px}.errors{margin-top:12px;color:#983426}.errors ul{margin:5px 0;padding-left:24px}.workflows{margin-block:20px}.workflow-diagram{display:block;width:100%;height:222px}.workflow-diagram .arrow{display:block;width:40px;height:44px;margin:6px 0;color:var(--teal)}.workflow p{font-size:.9rem}.workflow h3{min-height:2.3em}.workflow .trigger{margin-top:9px;font-weight:650}.rules{width:100%;border-collapse:collapse;background:var(--white);text-align:left}.rules td,.rules th{border:1px solid var(--line);padding:10px;vertical-align:top}.rules tbody th{color:var(--teal);font-size:.82rem}.pilot{padding:clamp(20px,5vw,46px)}.pilot p{margin-bottom:12px}footer{border-top:1px solid var(--line);padding-block:22px;color:var(--muted);font-size:.85rem}
+dialog{width:min(610px,calc(100% - 24px));max-height:88vh;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,4vw,25px);box-shadow:var(--shadow)}dialog::backdrop{background:#15302b80}.dialog-head{display:flex;align-items:start;justify-content:space-between;gap:8px}.detail-grid{display:grid;gap:12px;margin-top:12px}.timeline{margin:4px 0;padding-left:22px}.timeline li{margin-bottom:3px}.message{white-space:pre-wrap;padding:11px;background:var(--ground);border-radius:8px}.detail-meta{display:grid;gap:4px}.detail-meta p{font-size:.92rem}select{width:100%;padding:6px;font:inherit;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:6px}
+@media(max-width:760px){.hero-grid,.demo-grid{grid-template-columns:1fr}.hero-stack{width:min(100%,420px);margin:auto}.evidence,.workflows{grid-template-columns:repeat(2,minmax(0,1fr))}.workflow h3{min-height:0}}
+@media(max-width:520px){.wrap{width:calc(100% - 30px)}section{padding-block:36px;scroll-margin-top:110px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px}.board,.evidence,.workflows{grid-template-columns:1fr}.rules td,.rules th{padding:6px;font-size:.77rem}.nav-links{font-size:.86rem}.card{padding-block:12px}}
+</style>
+<script src="rules.js"></script>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Main navigation">
+<a class="logo" href="#top">Full Course</a>
+<div class="nav-links"><a href="#why">Why</a><a href="#demo">Demo</a><a href="#setup">How it works</a><a href="#pilot">Pilot</a></div>
+</nav></header>
+<main id="top">
+<section class="hero wrap">
+<div class="hero-grid">
+<div><p class="eyebrow">For physio and chiro clinics</p>
+<h1>Every patient finishes their plan of care.</h1>
+<p class="lede">Full Course helps your front desk follow up when patients miss a visit, lose momentum, or finish treatment. See who needs a message, when to send it, and the value of the visits you could recover.</p>
+<div class="buttons"><a class="button primary" href="#demo">Run the demo</a><a class="button" href="#setup">See the GHL + n8n setup</a></div></div>
+<div class="hero-stack" id="hero-cards" aria-label="Sample punch cards"></div>
+</div>
+<dl class="stats" id="stats" aria-label="Sample clinic figures"></dl>
+</section>
+<section class="wrap" id="why">
+<h2>Why follow up?</h2>
+<div class="evidence">
+<article class="tile"><strong>20–50% of physio visits are missed in published studies</strong><a href="https://pubmed.ncbi.nlm.nih.gov/38018761/">Published research</a></article>
+<article class="tile"><strong>About 1 in 5 patients drop out within the first 3 visits. About 70% never finish their plan.</strong><a href="https://webpt.com/blog/expectation-vs-reality-why-patients-really-drop-out-of-therapy">WebPT industry estimate</a></article>
+<article class="tile"><strong>A missed visit costs a clinic about $160–200</strong><a href="https://www.nethealth.com/blog/reduce-rehab-therapy-no-shows-why-missed-visits/">Net Health industry estimate</a></article>
+</div>
+</section>
+<section class="demo" id="demo"><div class="wrap">
+<h2>Live demo</h2>
+<p class="caption" id="dataset">Monday 9 AM at Northside Physio, fictional data</p>
+<div class="legend" aria-label="Punch card legend">
+<span><i class="punch attended" aria-hidden="true"></i> Attended</span><span><i class="punch" aria-hidden="true"></i> Still to come</span><span><i class="punch no_show" aria-hidden="true"></i> No-show</span><span><i class="punch late_cancel" aria-hidden="true">×</i> Late cancel</span>
+</div>
+<div class="demo-grid"><div class="board" id="board"></div><aside class="queue" aria-labelledby="queue-title"><h3 id="queue-title">Action queue</h3><p class="caption">Ordered by send time</p><div class="queue-list" id="queue"></div></aside></div>
+<div class="tools">
+<div class="buttons"><button class="button" id="load" type="button">Load your own CSV</button><input id="upload" type="file" accept=".csv,text/csv" hidden><button class="button" id="reset" type="button">Reset sample</button><button class="button primary" id="export" type="button">Export actions CSV</button></div>
+<p class="muted">To enable waitlist alerts, include a <code>cancelled_at</code> column with an ISO 8601 timestamp and offset for each late cancellation.</p>
+<div class="errors" id="errors" role="status"></div>
+</div>
+</div></section>
+<section class="wrap" id="setup">
+<h2>How it works</h2>
+<div class="workflows">
+<article class="workflow" aria-label="FC1 Appointment reminders"><svg class="workflow-diagram" xmlns="http://www.w3.org/2000/svg"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><h3>FC1 Appointment reminders</h3><p class="trigger">Appointment is booked</p><svg class="arrow" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3v34m-7-7 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><p>Wait until 24 hours and 2 hours before the visit. Check booking status and send reminders.</p></div></foreignObject></svg></article>
+<article class="workflow" aria-label="FC2 No-show rebook"><svg class="workflow-diagram" xmlns="http://www.w3.org/2000/svg"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><h3>FC2 No-show rebook</h3><p class="trigger">Appointment marked no-show</p><svg class="arrow" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3v34m-7-7 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><p>Check for a later booking. Send a rebooking link if the patient still needs one.</p></div></foreignObject></svg></article>
+<article class="workflow" aria-label="FC3 Late cancel waitlist fill"><svg class="workflow-diagram" xmlns="http://www.w3.org/2000/svg"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><h3>FC3 Late cancel waitlist fill</h3><p class="trigger">Upcoming slot marked late cancel in the last 48 hours</p><svg class="arrow" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3v34m-7-7 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><p>Notify clinic staff so they can offer the slot to the waitlist.</p></div></foreignObject></svg></article>
+<article class="workflow" aria-label="FC4 Dropout risk check-in"><svg class="workflow-diagram" xmlns="http://www.w3.org/2000/svg"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><h3>FC4 Dropout risk check-in</h3><p class="trigger">Incomplete plan with a gap or missed visits</p><svg class="arrow" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3v34m-7-7 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><p>Check for a future booking. Send a check-in with the remaining visit count and booking link.</p></div></foreignObject></svg></article>
+<article class="workflow" aria-label="FC5 Plan complete review request"><svg class="workflow-diagram" xmlns="http://www.w3.org/2000/svg"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><h3>FC5 Plan complete review request</h3><p class="trigger">Final prescribed visit attended</p><svg class="arrow" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3v34m-7-7 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><p>Congratulate the patient and request a review.</p></div></foreignObject></svg></article>
+<article class="workflow" aria-label="FC6 Dormant patient reactivation"><svg class="workflow-diagram" xmlns="http://www.w3.org/2000/svg"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><h3>FC6 Dormant patient reactivation</h3><p class="trigger">Patient passes the inactivity threshold</p><svg class="arrow" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3v34m-7-7 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><p>Check for upcoming visits and recent plan completion. Invite eligible patients to book again.</p></div></foreignObject></svg></article>
+</div>
+<p>Built and tested in a GoHighLevel sandbox (fictional patients). Also available as an n8n workflow for clinics without GHL.</p>
+<p><a href="n8n/full-course-workflow.json" download>Download the n8n workflow</a></p>
+</section>
+<section class="wrap" aria-labelledby="rules-heading">
+<h2 id="rules-heading">Rules and value</h2>
+<table class="rules"><thead><tr><th scope="col">Action type</th><th scope="col">When it fires</th><th scope="col">Value counted</th></tr></thead><tbody>
+<tr><th scope="row">REMIND_24H</th><td>Booked visit starts in 20–28 hours.</td><td>Visit fee</td></tr>
+<tr><th scope="row">REMIND_2H</th><td>Booked visit starts in 1–3 hours.</td><td>Visit fee</td></tr>
+<tr><th scope="row">NO_SHOW_REBOOK</th><td>Latest past visit was a no-show within 72 hours and no later visit is booked.</td><td>Visit fee</td></tr>
+<tr><th scope="row">LATE_CANCEL_FILL</th><td>Slot is still upcoming and was marked late cancel within the last 48 hours.</td><td>Slot fee</td></tr>
+<tr><th scope="row">DROPOUT_RISK</th><td>Prescribed plan is incomplete, no upcoming visit is booked, and the last attended visit was over 10 days ago or more than 20% of past appointments were missed.</td><td>Remaining visits × average visit fee</td></tr>
+<tr><th scope="row">REVIEW_REQUEST</th><td>Final prescribed visit attended in the last 7 days.</td><td>$0</td></tr>
+<tr><th scope="row">REACTIVATE</th><td>Over 90 days without an appointment, no future booking, and no completed plan in the last 180 days.</td><td>3 × clinic average visit fee</td></tr>
+</tbody></table>
+<p class="caption">Value protected is an estimate of value at stake. Suppressed actions contribute $0 to the total.</p>
+</section>
+<section class="wrap" id="pilot"><div class="pilot">
+<h2>Pilot</h2><p><strong>First clinic free for 30 days in exchange for a testimonial and a referral</strong></p>
+<p>Then setup + monthly on the clinic’s own GHL or n8n.</p>
+<a class="button primary" href="https://github.com/velbergantin">Contact Vel on GitHub</a>
+</div></section>
+</main>
+<footer><div class="wrap">Full Course · portfolio demo by Vel. Clinic, patients and messages are fictional.</div></footer>
+<dialog id="detail" aria-labelledby="detail-title">
+<div class="dialog-head"><h2 id="detail-title"></h2><form method="dialog"><button class="button" autofocus>Close</button></form></div>
+<div class="detail-grid">
+<div><h3>Visit timeline</h3><ul class="timeline" id="timeline"></ul></div>
+<div id="detail-action"><label for="action-select">Action</label><select id="action-select"></select><div class="detail-grid" id="action-details"></div>
+<div class="buttons" style="margin-top:12px"><button class="button primary" id="approve" type="button">Approve</button><button class="button" id="skip" type="button">Skip</button></div>
+<p class="caption" style="margin-top:8px">Demo only: included when you export</p><p id="decision" role="status"></p></div>
+<p id="no-action" hidden>No action due for this patient.</p>
+</div>
+</dialog>
+<script>
+'use strict'
+const R = globalThis.FullCourse
+const $ = id => document.getElementById(id)
+function element(tag, text, className) {
+  const node = document.createElement(tag)
+  if (text != null) node.textContent = text
+  if (className) node.className = className
+  return node
+}
+
+const types = {
+  REMIND_24H: '24-hour reminder', REMIND_2H: '2-hour reminder',
+  NO_SHOW_REBOOK: 'No-show rebook', LATE_CANCEL_FILL: 'Late cancel waitlist fill',
+  DROPOUT_RISK: 'Dropout risk check-in', REVIEW_REQUEST: 'Review request',
+  REACTIVATE: 'Reactivation'
+}
+const visitLabels = {
+  attended: 'Attended', no_show: 'No-show', late_cancel: 'Late cancel',
+  booked: 'Booked', cancelled: 'Cancelled'
+}
+const channels = { sms: 'SMS', email: 'Email', none: 'Suppressed' }
+const sample = R.parseCSV(R.SAMPLE_CSV)
+const sampleNow = Date.parse(R.SAMPLE_NOW)
+const samplePlan = R.plan(sample.appointments, { now: R.SAMPLE_NOW })
+const sampleDates = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', month: 'short', day: 'numeric',
+  hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+})
+const localDates = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric',
+  minute: '2-digit', timeZoneName: 'short'
+})
+let dataset
+let shownActions = []
+let uploadVersion = 0
+const dialog = $('detail')
+
+function timestamp(value, dates = dataset.dates) {
+  const node = element('time', dates.format(value))
+  node.dateTime = new Date(value).toISOString()
+  return node
+}
+
+function card(patient, group, dates, interactive = false) {
+  const risk = patient.status === 'at_risk'
+  const node = element(interactive ? 'button' : 'article', null, risk ? 'card risk' : 'card')
+  node.append(element('span', patient.name, 'card-name'))
+  const count = patient.planVisits
+  const label = count === null ? patient.visitsAttended + ' attended · No prescribed count'
+    : patient.visitsAttended + ' of ' + count + ' visits attended'
+  node.append(element('span', label, 'card-count'))
+  const row = element('span', null, 'punches')
+  const byVisit = new Map(group.map(appointment => [appointment.visit, appointment.status]))
+  const punchCount = Math.min(count ?? group.length, 100)
+  for (let visit = 1; visit <= punchCount; visit++) {
+    const status = byVisit.get(visit)
+    const punch = element('span', status === 'late_cancel' ? '×' : '', 'punch ' + (status ?? ''))
+    const description = 'Visit ' + visit + ' · ' + (visitLabels[status] ?? 'Still to come')
+    punch.title = description
+    punch.setAttribute('role', 'img')
+    punch.setAttribute('aria-label', description)
+    row.append(punch)
+  }
+  if (count > punchCount) row.append(element('span', '+' + (count - punchCount) + ' visits', 'card-count'))
+  node.append(row)
+  const stamp = element('span', risk ? 'AT RISK' : 'No next visit', 'stamp')
+  if (!risk && patient.nextBookingAt !== null) stamp.replaceChildren('Next visit ', timestamp(patient.nextBookingAt, dates))
+  node.append(stamp)
+  if (interactive) {
+    node.type = 'button'
+    node.addEventListener('click', () => openDetail(patient.patientId))
+  }
+  return node
+}
+
+const heroGroups = R.patients(sample.appointments)
+for (const patient of [
+  samplePlan.patients.find(patient => patient.nextBookingAt !== null),
+  samplePlan.patients.find(patient => patient.status === 'at_risk')
+]) $('hero-cards').append(card(patient, heroGroups[patient.patientId], sampleDates))
+
+const { summary } = samplePlan
+for (const [label, value, className] of [
+  ['Actions due', summary.actions],
+  ['Patients at risk', samplePlan.patients.filter(patient => patient.status === 'at_risk').length, 'risk-text'],
+  ['No-show rate', summary.noShowRate.toFixed(1) + '%'],
+  ['Value protected', R.formatCents(summary.valueAtStake), 'money']
+]) {
+  const stat = element('div')
+  stat.append(element('dt', label), element('dd', value, className))
+  $('stats').append(stat)
+}
+
+const decisionsBySource = new Map()
+function showData(parsed, source, filename) {
+  const isSample = source === 'sample'
+  const now = isSample ? sampleNow : Date.now()
+  const result = isSample ? samplePlan : R.plan(parsed.appointments, {
+    now, clinic: { timeZoneOffsetMinutes: -new Date(now).getTimezoneOffset() }
+  })
+  if (!decisionsBySource.has(source)) decisionsBySource.set(source, Object.create(null))
+  const decisions = decisionsBySource.get(source)
+  const groups = R.patients(parsed.appointments)
+  const patients = new Map(result.patients.map(patient => [patient.patientId, patient]))
+  const actions = result.actions.slice().sort((a, b) => a.sendAt - b.sendAt)
+  dataset = { now, decisions, groups, patients, actions, dates: isSample ? sampleDates : localDates }
+  $('dataset').textContent = isSample ? 'Monday 9 AM at Northside Physio, fictional data' : 'Uploaded CSV · ' + filename
+  const buckets = new Map([['Active', []], ['At risk', []], ['Missed', []], ['Done', []], ['Dormant', []]])
+  for (const patient of patients.values()) {
+    const latestPast = groups[patient.patientId].findLast(visit => visit.startAt <= now)
+    const label = { at_risk: 'At risk', completed: 'Done', dormant: 'Dormant' }[patient.status]
+      ?? (latestPast?.status === 'no_show' ? 'Missed' : 'Active')
+    buckets.get(label).push(patient)
+  }
+  $('board').replaceChildren()
+  for (const [label, members] of buckets) {
+    const column = element('div', null, 'group')
+    column.append(element('h3', label))
+    if (!members.length) column.append(element('p', 'No patients', 'caption'))
+    for (const patient of members) column.append(card(patient, groups[patient.patientId], dataset.dates, true))
+    $('board').append(column)
+  }
+  renderQueue()
+  $('export').disabled = !actions.length
+  $('errors').replaceChildren()
+  if (parsed.errors.length) {
+    const list = element('ul')
+    for (const error of parsed.errors) list.append(element('li', 'Row ' + error.row + ' · ' + error.message))
+    $('errors').append(element('strong', 'Rows excluded from the demo'), list)
+  }
+}
+
+function decisionLabel(action) {
+  const status = dataset.decisions[action.id]?.status ?? 'pending'
+  return status[0].toUpperCase() + status.slice(1)
+}
+
+function renderQueue() {
+  $('queue').replaceChildren()
+  if (!dataset.actions.length) $('queue').append(element('p', 'No actions due.', 'caption'))
+  for (const action of dataset.actions) {
+    const node = element('button', null, 'action')
+    node.type = 'button'
+    const soon = action.channel !== 'none' && action.sendAt <= dataset.now + 15 * 60_000
+    node.append(element('span', types[action.type], soon ? 'badge soon' : 'badge'),
+      element('strong', dataset.patients.get(action.patientId).name), timestamp(action.sendAt),
+      element('span', channels[action.channel] + ' · ' + decisionLabel(action), 'muted'))
+    node.addEventListener('click', () => openDetail(action.patientId, action.id))
+    $('queue').append(node)
+  }
+}
+
+function openDetail(patientId, actionId) {
+
+  $('detail-title').textContent = dataset.patients.get(patientId).name
+  $('timeline').replaceChildren()
+  for (const visit of dataset.groups[patientId]) {
+    const item = element('li', null, ['no_show', 'late_cancel'].includes(visit.status) ? 'risk-text' : '')
+    item.append(timestamp(visit.startAt), ' · Visit ' + visit.visit + ' · ' + visitLabels[visit.status])
+    $('timeline').append(item)
+  }
+  shownActions = dataset.actions.filter(action => action.patientId === patientId)
+  $('action-select').replaceChildren(...shownActions.map(action => {
+    const option = element('option', types[action.type] + ' · ' + dataset.dates.format(action.sendAt))
+    option.value = action.id
+    return option
+  }))
+  if (actionId) $('action-select').value = actionId
+  $('detail-action').hidden = !shownActions.length
+  $('no-action').hidden = Boolean(shownActions.length)
+  if (shownActions.length) renderAction()
+  dialog.showModal()
+}
+
+function renderAction() {
+  const action = shownActions.find(item => item.id === $('action-select').value)
+  const details = element('div', null, 'detail-meta')
+  const time = element('p', 'Send time ')
+  time.append(timestamp(action.sendAt))
+  details.append(element('p', 'Channel · ' + channels[action.channel]), time,
+    element('p', 'Value · ' + R.formatCents(action.value), 'money'))
+  $('action-details').replaceChildren(element('p', action.reason), details,
+    element('h3', 'Exact message'), element('p', action.message, 'message'))
+  $('decision').textContent = decisionLabel(action)
+}
+
+$('action-select').addEventListener('change', renderAction)
+for (const [button, status] of [['approve', 'approved'], ['skip', 'skipped']]) {
+  $(button).addEventListener('click', () => {
+    dataset.decisions[$('action-select').value] = { status }
+    renderAction()
+    const queued = $('queue').children[dataset.actions.findIndex(action => action.id === $('action-select').value)]
+    queued.lastElementChild.textContent = channels[shownActions.find(action => action.id === $('action-select').value).channel]
+      + ' · ' + $('decision').textContent
+  })
+}
+$('load').addEventListener('click', () => $('upload').click())
+$('upload').addEventListener('change', async () => {
+  const file = $('upload').files[0]
+  $('upload').value = ''
+  if (!file) return
+  const version = ++uploadVersion
+  try {
+    const csv = await file.text()
+    if (version === uploadVersion) showData(R.parseCSV(csv), 'upload:' + csv, file.name)
+  } catch {
+    if (version === uploadVersion) $('errors').textContent = 'Could not read the selected CSV.'
+  }
+})
+$('reset').addEventListener('click', () => {
+  uploadVersion++
+  showData(sample, 'sample')
+})
+$('export').addEventListener('click', () => {
+  const blob = new Blob([R.toActionsCSV(dataset.actions, dataset.decisions)], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = element('a')
+  link.href = url
+  link.download = 'full-course-actions.csv'
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+})
+showData(sample, 'sample')
+</script>
+</body>
+</html>
+
+
+

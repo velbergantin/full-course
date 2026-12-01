@@ -1,0 +1,498 @@
+{
+  "name": "Full Course",
+  "nodes": [
+    {
+      "id": "schedule",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "appointments",
+      "name": "Fetch appointments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "https://booking.example.invalid/api/appointments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Booking system API key"
+        }
+      }
+    },
+    {
+      "id": "plan",
+      "name": "Plan actions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const module = { exports: {} };\n(() => {\n  'use strict'\n\n  const HOUR = 3600000\n  const DAY = 24 * HOUR\n  const LEGACY_HEADER = 'appointment_id,patient_id,patient_name,phone,email,start_at,status,visit_number,plan_visits,fee,sms_opt_out'\n  const fields = LEGACY_HEADER.split(',')\n  const HEADER = LEGACY_HEADER + ',cancelled_at'\n  const statuses = ['booked', 'attended', 'no_show', 'cancelled', 'late_cancel']\n  const defaults = {\n    name: 'Northside Physio', avgVisitFee: 9500, quietStart: 20, quietEnd: 8,\n    dormantDays: 90, gapDays: 10, timeZoneOffsetMinutes: -300\n  }\n\n  function* csvRows(text) {\n    let row = 1\n    let line = 1\n    let cells = []\n    let cell = ''\n    let quoted = false\n    let closed = false\n    let invalid = false\n    let present = false\n    for (const char of text.replace(/^\\uFEFF/, '').replace(/\\r\\n?/g, '\\n') + '\\n') {\n      if (quoted && char !== '\"') {\n        cell += char\n        if (char === '\\n') line++\n      } else if (quoted) {\n        quoted = false\n        closed = true\n      } else if (closed && char === '\"') {\n        cell += '\"'\n        quoted = true\n        closed = false\n      } else if (char === ',' || char === '\\n') {\n        cells.push(cell)\n        if (char === '\\n') {\n          if (present || cells.length > 1 || cell.trim()) yield { row, cells, invalid }\n          row = ++line\n          cells = []\n          invalid = false\n          present = false\n        }\n        cell = ''\n        closed = false\n      } else if (char === '\"' && !cell && !closed) {\n        quoted = true\n        present = true\n      } else {\n        if (closed || char === '\"') invalid = true\n        cell += char\n      }\n    }\n    if (quoted) yield { row, cells, invalid: true }\n  }\n\n  function offset(value) {\n    const match = typeof value === 'string' && value.match(/(Z|([+-])(\\d{2}):?(\\d{2}))$/i)\n    if (!match) return undefined\n    if (!match[2]) return 0\n    return (match[2] === '-' ? -1 : 1) * (60 * Number(match[3]) + Number(match[4]))\n  }\n\n  function parseTimestamp(value) {\n    if (!/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d(?::\\d\\d(?:\\.\\d+)?)?(?:Z|[+-]\\d\\d:?\\d\\d)$/i.test(value)) return NaN\n    const localDate = value.slice(0, 10)\n    const midnight = new Date(localDate + 'T00:00:00Z')\n    return Number.isFinite(+midnight) && midnight.toISOString().slice(0, 10) === localDate\n      ? Date.parse(value) : NaN\n  }\n\n  function parseCSV(text) {\n    const rows = csvRows(text)\n    const header = rows.next().value\n    const columns = header?.cells.map(cell => cell.trim().toLowerCase()) ?? []\n    const appointments = []\n    const errors = []\n    if (!header || header.invalid || new Set(columns).size !== columns.length ||\n        columns.some(column => column !== 'cancelled_at' && !fields.includes(column)) || fields.some(field => !columns.includes(field))) {\n      return { appointments, errors: [{ row: 1, message: 'Missing or invalid appointment header' }] }\n    }\n\n    const integer = value => /^\\d+$/.test(value) && Number.isSafeInteger(+value) && +value > 0\n    for (const { row, cells, invalid } of rows) {\n      const get = key => cells[columns.indexOf(key)]?.trim() ?? ''\n      const id = get('appointment_id')\n      const patientId = get('patient_id')\n      const name = get('patient_name')\n      const phone = get('phone').replace(/\\D/g, '').slice(-10)\n      const email = get('email').toLowerCase()\n      const date = get('start_at')\n      const startAt = parseTimestamp(date)\n      const cancellation = get('cancelled_at')\n      const cancelledAt = parseTimestamp(cancellation)\n      const status = get('status').toLowerCase()\n      const visit = get('visit_number')\n      const planVisits = get('plan_visits')\n      const fee = get('fee')\n      const [whole, fraction = ''] = fee.split('.')\n      const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'))\n      const optOut = get('sms_opt_out').toLowerCase()\n      let message\n      if (invalid || cells.length !== columns.length) message = 'Malformed CSV row'\n      else if (!id || !patientId || !name) message = 'Missing appointment ID, patient ID, or name'\n      else if (!phone && !email) message = 'Patient needs a phone or email'\n      else if (!Number.isFinite(startAt)) message = 'Invalid start_at'\n      else if (cancellation && !Number.isFinite(cancelledAt)) message = 'Invalid cancelled_at'\n      else if (!statuses.includes(status)) message = 'Invalid status'\n      else if (!integer(visit) || (planVisits && !integer(planVisits))) message = 'Invalid visit count'\n      else if (fee && (!/^\\d+(?:\\.\\d{1,2})?$/.test(fee) || !Number.isSafeInteger(cents))) message = 'Invalid fee'\n      else if (!/^(yes|no|true|false|1|0)?$/.test(optOut)) message = 'Invalid sms_opt_out'\n      if (message) {\n        errors.push({ row, message })\n        continue\n      }\n      const appointment = {\n        row, id, patientId, name, phone, email, startAt, status, visit: +visit,\n        planVisits: planVisits ? +planVisits : null, fee: fee ? cents : null,\n        optOut: /^(yes|true|1)$/.test(optOut)\n      }\n      if (cancellation) appointment.cancelledAt = cancelledAt\n      Object.defineProperty(appointment, 'offset', { value: offset(date) })\n      appointments.push(appointment)\n    }\n    return { appointments, errors }\n  }\n\n  function patients(appointments) {\n    const grouped = Object.create(null)\n    const seen = new Set()\n    for (const appointment of appointments) {\n      if (seen.has(appointment.id)) continue\n      seen.add(appointment.id)\n      const group = grouped[appointment.patientId] ??= []\n      group.push(appointment)\n    }\n    for (const group of Object.values(grouped)) group.sort((a, b) => a.startAt - b.startAt)\n    return grouped\n  }\n\n  const patientEmail = group => group.findLast(appointment => appointment.email)?.email ?? ''\n\n  function sendTime(time, zone, clinic, reminder) {\n    const { quietStart, quietEnd } = clinic\n    const shift = value => {\n      const local = value + zone * 60000\n      const day = Math.floor(local / DAY) * DAY\n      const hour = (local - day) / HOUR\n      const wraps = quietStart > quietEnd\n      const quiet = wraps ? hour >= quietStart || hour < quietEnd : hour >= quietStart && hour < quietEnd\n      return quiet ? day + (wraps && hour >= quietStart ? DAY : 0) + quietEnd * HOUR - zone * 60000 : value\n    }\n    const shifted = shift(time)\n    return reminder && shifted === time ? shift(Math.ceil(time / 300000) * 300000) : shifted\n  }\n\n  function plan(appointments, { now, clinic: options } = {}) {\n    const clinic = { ...defaults, ...options }\n    const time = typeof now === 'string' ? Date.parse(now) : Number(now)\n    const zone = offset(now) ?? clinic.timeZoneOffsetMinutes\n    const actions = []\n    const seen = new Set()\n    const summaries = []\n    const fee = appointment => appointment.fee ?? clinic.avgVisitFee\n    const date = appointment => new Date(appointment.startAt + (appointment.offset ?? zone) * 60000)\n      .toISOString().slice(0, 10)\n\n    const groups = patients(appointments)\n    for (const [patientId, group] of Object.entries(groups)) {\n      const latest = group.at(-1)\n      const { name } = latest\n      const past = group.filter(a => a.startAt <= time)\n      const lastPast = past.at(-1)\n      const bookings = group.filter(a => a.status === 'booked' && a.startAt > time)\n      const attended = past.filter(a => a.status === 'attended')\n      const lastVisit = attended.at(-1)\n      const planVisits = past.findLast(a => a.planVisits != null)?.planVisits ??\n        bookings.findLast(a => a.planVisits != null)?.planVisits ?? null\n      const noShows = past.filter(a => a.status === 'no_show').length\n      const lateCancels = past.filter(a => a.status === 'late_cancel').length\n      const finished = attended.findLast(a => a.visit === a.planVisits)\n      const gap = lastVisit && time - lastVisit.startAt > clinic.gapDays * DAY\n      const missed = (noShows + lateCancels) * 5 > past.length\n      const atRisk = planVisits !== null && attended.length < planVisits &&\n        !bookings.length && (gap || missed)\n      const dormant = !bookings.length && time - latest.startAt > clinic.dormantDays * DAY\n      const first = name.split(/\\s+/)[0]\n      const optedOut = group.some(a => a.optOut)\n      const channel = optedOut ? (patientEmail(group) ? 'email' : 'none') : (latest.phone ? 'sms' : 'email')\n\n      function add(type, appointment, value, reason, body) {\n        const appointmentId = appointment?.id ?? null\n        const id = type + ':' + (appointmentId || patientId)\n        if (seen.has(id)) return\n        seen.add(id)\n        const staff = type === 'LATE_CANCEL_FILL'\n        const target = staff ? 'email' : channel\n        actions.push({\n          id, patientId, type, channel: target,\n          sendAt: sendTime(time, appointment?.offset ?? zone, clinic, type.startsWith('REMIND_')),\n          reason: target === 'none' ? reason + ' Suppressed because SMS is opted out and no email is available.' : reason,\n          message: (staff ? 'Hi ' + clinic.name + ' team, ' : 'Hi ' + first + ', ') +\n            body + ' [link]' + (target === 'sms' ? '\\nReply STOP to opt out' : ''),\n          value, appointmentId\n        })\n      }\n\n      for (const booking of bookings) {\n        const hours = (booking.startAt - time) / HOUR\n        const type = hours >= 20 && hours <= 28 ? 'REMIND_24H' :\n          hours >= 1 && hours <= 3 ? 'REMIND_2H' : null\n        if (type) add(type, booking, fee(booking),\n          name + ' has a visit booked for ' + date(booking) + '.',\n          'a reminder about your ' + clinic.name + ' visit on ' + date(booking) + '. Manage your booking:')\n      }\n      if (lastPast?.status === 'no_show' && time - lastPast.startAt <= 72 * HOUR && !bookings.length) {\n        add('NO_SHOW_REBOOK', lastPast, fee(lastPast), name + ' missed the visit on ' + date(lastPast) + '.',\n          'we missed you at ' + clinic.name + '. Book another visit:')\n      }\n      for (const a of group) {\n        if (a.status === 'late_cancel' && a.startAt > time && Number.isFinite(a.cancelledAt) &&\n            a.cancelledAt <= time && time - a.cancelledAt <= 48 * HOUR) {\n          add('LATE_CANCEL_FILL', a, fee(a), name + ' cancelled the slot on ' + date(a) + '.',\n            first + ' cancelled the slot on ' + date(a) + '. Offer it to the waitlist:')\n        }\n      }\n      if (atRisk) {\n        const remaining = planVisits - attended.length\n        const knownFees = past.filter(a => a.fee != null)\n        const average = knownFees.length ? knownFees.reduce((sum, a) => sum + a.fee, 0) / knownFees.length : clinic.avgVisitFee\n        add('DROPOUT_RISK', null, Math.round(remaining * average),\n          name + ' has ' + remaining + ' visits left. ' + (gap ?\n            'Last attended on ' + date(lastVisit) + '.' :\n            'Missed ' + (noShows + lateCancels) + ' of ' + past.length + ' appointments.'),\n          'you have ' + remaining + ' visits left in your ' + clinic.name + ' plan. Book your next visit:')\n      }\n      if (finished && time - finished.startAt <= 7 * DAY) {\n        add('REVIEW_REQUEST', finished, 0,\n          name + ' completed ' + finished.planVisits + ' planned visits on ' + date(finished) + '.',\n          'congratulations on completing your plan at ' + clinic.name + '! We would appreciate your feedback:')\n      }\n      if (dormant && (!finished || time - finished.startAt > 180 * DAY)) {\n        // Three visits represent a typical return course start.\n        add('REACTIVATE', null, 3 * clinic.avgVisitFee, name + ' last had an appointment on ' + date(latest) + '.',\n          'it has been a while since your last appointment at ' + clinic.name + '. Book a visit:')\n      }\n      summaries.push({\n        patientId, name, visitsAttended: attended.length, planVisits, noShows, lateCancels,\n        lastVisitAt: lastVisit?.startAt ?? null, nextBookingAt: bookings[0]?.startAt ?? null,\n        status: dormant ? 'dormant' : atRisk ? 'at_risk' :\n          finished || (planVisits && attended.length >= planVisits) ? 'completed' :\n            attended.length ? 'active' : 'new'\n      })\n    }\n    const uniqueAppointments = Object.values(groups).flat()\n    const past = uniqueAppointments.filter(a => a.startAt <= time)\n    const byType = {}\n    let valueAtStake = 0\n    let suppressed = 0\n    for (const action of actions) {\n      byType[action.type] = (byType[action.type] ?? 0) + 1\n      if (action.channel === 'none') suppressed++\n      else valueAtStake += action.value\n    }\n    return { actions, patients: summaries, summary: {\n      patients: summaries.length, appointments: uniqueAppointments.length, actions: actions.length, byType, valueAtStake,\n      noShowRate: past.length ? Math.round(1000 * past.filter(a => a.status === 'no_show').length / past.length) / 10 : 0,\n      suppressed\n    } }\n  }\n\n  const formatCents = cents => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100)\n\n  function toActionsCSV(actions, decisions = {}) {\n    const escape = value => {\n      let cell = String(value)\n      if (typeof value === 'string' && /^(?:\\s*[=+@-]|[\\t\\r\\n])/.test(cell)) cell = \"'\" + cell\n      return /[\",\\r\\n]/.test(cell) ? '\"' + cell.replace(/\"/g, '\"\"') + '\"' : cell\n    }\n    return ['action_id,patient,type,channel,send_at,value,reason,decision', ...actions.map(a => [\n      a.id, a.patientId, a.type, a.channel, new Date(a.sendAt).toISOString(),\n      (a.value / 100).toFixed(2), a.reason, decisions[a.id]?.status ?? 'pending'\n    ].map(escape).join(','))].join('\\r\\n')\n  }\n\n  const SAMPLE_NOW = '2026-12-07T09:00:00-05:00'\n  const samplePatients = [\n    ['Avery Morgan', 5, '10-22 10:00 a 11-05 10:00 a 11-24 10:00 a 12-08 09:00 b', 'yes'],\n    ['Blake Shaw', 4, '11-12 09:00 a 11-26 09:00 a 12-08 08:00 b', 'yes'],\n    ['Casey Park', 6, '10-29 10:00 a 11-12 10:00 a 11-26 10:00 a 12-08 11:00 b'],\n    ['Devon Lane', 4, '11-19 11:00 a 11-30 11:00 a 12-07 11:00 b'],\n    ['Ellis Chen', 5, '11-09 09:00 a 11-23 09:00 a 11-30 09:00 a 12-07 11:30 b'],\n    ['Finley Reed', 4, '11-20 13:00 a 11-27 13:00 a 12-04 13:00 n'],\n    ['Gray Quinn', 5, '11-18 08:00 a 11-25 08:00 a 12-05 08:00 n'],\n    ['Harper Bell', 4, '11-19 12:00 a 11-27 12:00 a 12-04 12:00 a 12-07 12:00 l'],\n    ['Indigo Hall', 6, '10-19 10:00 a 11-02 10:00 a 11-16 10:00 a 11-25 10:00 a'],\n    ['Jules Patel', 6, '10-21 14:00 a 11-04 14:00 a 11-18 14:00 a 11-23 14:00 a'],\n    ['Kai Brooks', 5, '11-25 09:00 a 12-01 09:00 n 12-03 09:00 a'],\n    ['Logan Cruz', 4, '11-13 13:00 a 11-20 13:00 a 11-27 13:00 a 12-04 13:00 a'],\n    ['Marley Fox', 3, '11-20 10:00 a 11-27 10:00 a 12-05 10:00 a'],\n    ['Nico West', null, '09-01 09:00 a'],\n    ['Oakley Wells', null, '09-02 09:00 a'],\n    ['Parker King', 6, '11-18 15:00 a 11-25 15:00 a 12-02 15:00 a 12-10 15:00 b'],\n    ['Quinn Stone', 3, '11-17 11:00 a 11-24 11:00 a 12-01 11:00 a'],\n    ['Robin Young', 5, '11-17 09:00 a 11-24 09:00 a 12-04 09:30 a 12-07 18:00 l']\n  ]\n  const sampleStatus = { a: 'attended', b: 'booked', n: 'no_show', l: 'late_cancel' }\n  const SAMPLE_CSV = [HEADER, ...samplePatients.flatMap(([name, count, schedule, optOut = ''], i) =>\n    schedule.match(/\\S+ \\S+ \\S+/g).map((slot, j) => {\n      const [day, hour, status] = slot.split(' ')\n      const zone = i === 7 && status === 'l' ? '-08:00' : day.startsWith('09') || day.startsWith('10') ? '-04:00' : '-05:00'\n      return ['a' + (i + 1) + '-' + (j + 1), 'p' + (i + 1), name, '202555' + (100 + i).toString().padStart(4, '0'),\n        i === 1 ? '' : name.toLowerCase().replace(' ', '.') + '@example.com', '2026-' + day + 'T' + hour + ':00' + zone,\n        sampleStatus[status], j + 1, count, j ? '95.00' : '125.00', optOut,\n        status === 'l' ? '2026-12-07T08:30:00-05:00' : ''].join(',')\n    })\n  ), 'bad,row'].join('\\r\\n')\n\n  const api = { HEADER, parseCSV, patients, patientEmail, plan, formatCents, toActionsCSV, SAMPLE_NOW, SAMPLE_CSV }\n  globalThis.FullCourse = api\n  if (typeof module !== 'undefined' && module.exports) module.exports = api\n})()\n\nconst R = module.exports;\n\nconst fields = R.HEADER.split(',')\nconst quote = value => '\"' + String(value ?? '').replace(/\"/g, '\"\"') + '\"'\nconst rows = $input.all().flatMap(({ json }) => Array.isArray(json.appointments) ? json.appointments : [json])\nconst csv = [fields.join(','), ...rows.map(row => fields.map(field => quote(row[field])).join(','))].join('\\n')\nconst { appointments, errors } = R.parseCSV(csv)\nif (errors.length) console.warn('Excluded booking API rows:', JSON.stringify(errors))\nconst now = Date.now()\nconst { actions } = R.plan(appointments, { now })\nconst patients = R.patients(appointments)\nreturn actions.filter(action => action.channel !== 'none' && action.sendAt <= now + 15 * 60_000)\n  .sort((a, b) => a.sendAt - b.sendAt).map(action => {\n  const group = patients[action.patientId]\n  const patient = group.at(-1)\n  return { json: {\n    ...action,\n    phone: patient.phone ? '+1' + patient.phone : '',\n    email: action.type === 'LATE_CANCEL_FILL' ? 'frontdesk@example.invalid' : R.patientEmail(group)\n  } }\n})\n"
+      }
+    },
+    {
+      "id": "loop",
+      "name": "Loop over actions",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "wait",
+      "name": "Wait until send time",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ new Date($json.sendAt).toISOString() }}"
+      }
+    },
+    {
+      "id": "if-sms",
+      "name": "Channel is SMS",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "sms-condition",
+              "leftValue": "={{ $json.channel }}",
+              "rightValue": "sms",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "if-email",
+      "name": "Channel is email",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "email-condition",
+              "leftValue": "={{ $json.channel }}",
+              "rightValue": "email",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "twilio",
+      "name": "Send SMS",
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        -120
+      ],
+      "parameters": {
+        "from": "+15550100000",
+        "to": "={{ $json.phone }}",
+        "message": "={{ $json.message }}",
+        "options": {}
+      },
+      "credentials": {
+        "twilioApi": {
+          "id": "REPLACE_ME",
+          "name": "Clinic Twilio"
+        }
+      }
+    },
+    {
+      "id": "gmail",
+      "name": "Send email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        160
+      ],
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $json.type === \"LATE_CANCEL_FILL\" ? \"Waitlist opening\" : \"A note from your clinic\" }}",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "Clinic Gmail"
+        }
+      }
+    },
+    {
+      "id": "prepare-log",
+      "name": "Prepare action log row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "log-id",
+              "name": "action_id",
+              "type": "string",
+              "value": "={{ $(\"Plan actions\").item.json.id }}"
+            },
+            {
+              "id": "log-patient",
+              "name": "patient_id",
+              "type": "string",
+              "value": "={{ $(\"Plan actions\").item.json.patientId }}"
+            },
+            {
+              "id": "log-type",
+              "name": "type",
+              "type": "string",
+              "value": "={{ $(\"Plan actions\").item.json.type }}"
+            },
+            {
+              "id": "log-channel",
+              "name": "channel",
+              "type": "string",
+              "value": "={{ $(\"Plan actions\").item.json.channel }}"
+            },
+            {
+              "id": "log-send-at",
+              "name": "send_at",
+              "type": "string",
+              "value": "={{ new Date($(\"Plan actions\").item.json.sendAt).toISOString() }}"
+            },
+            {
+              "id": "log-value",
+              "name": "value_cents",
+              "type": "number",
+              "value": "={{ $(\"Plan actions\").item.json.value }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "sheets",
+      "name": "Action log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_ME"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Action log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "action_id": "={{ $json.action_id }}",
+            "patient_id": "={{ $json.patient_id }}",
+            "type": "={{ $json.type }}",
+            "channel": "={{ $json.channel }}",
+            "send_at": "={{ $json.send_at }}",
+            "value_cents": "={{ $json.value_cents }}"
+          },
+          "matchingColumns": [
+            "action_id"
+          ],
+          "schema": [
+            {
+              "id": "action_id",
+              "displayName": "action_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "patient_id",
+              "displayName": "patient_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "send_at",
+              "displayName": "send_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_cents",
+              "displayName": "value_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_ME",
+          "name": "Clinic Google Sheets"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch appointments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch appointments": {
+      "main": [
+        [
+          {
+            "node": "Plan actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan actions": {
+      "main": [
+        [
+          {
+            "node": "Loop over actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop over actions": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait until send time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait until send time": {
+      "main": [
+        [
+          {
+            "node": "Channel is SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Channel is SMS": {
+      "main": [
+        [
+          {
+            "node": "Send SMS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Channel is email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Channel is email": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop over actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send SMS": {
+      "main": [
+        [
+          {
+            "node": "Prepare action log row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "node": "Prepare action log row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare action log row": {
+      "main": [
+        [
+          {
+            "node": "Action log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action log": {
+      "main": [
+        [
+          {
+            "node": "Loop over actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
