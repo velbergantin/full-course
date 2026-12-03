@@ -10,7 +10,7 @@
 <style>
 :root{--ground:#f6f8f7;--white:#fff;--line:#dde5e2;--ink:#15302b;--muted:#4f6660;--teal:#0f7c6e;--coral:#e8604c;--amber:#c98a12;--shadow:0 8px 24px #15302b0a;--mono:ui-monospace,Consolas,monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-wrap:anywhere}h1,h2,h3,p{margin:0}h1,h2,h3,.logo{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.035em;line-height:1.13}h1{font-size:clamp(2.65rem,6vw,5.3rem);max-width:12ch}h2{font-size:clamp(1.9rem,4vw,3rem);margin-bottom:14px}h3{font-size:1.2rem}a{color:var(--teal);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}:focus-visible{outline:3px solid var(--teal);outline-offset:4px}[hidden]{display:none!important}
-.wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}header{position:sticky;top:0;z-index:2;background:var(--ground);border-bottom:1px solid var(--line)}nav,.nav-links,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:12px}nav{justify-content:space-between;padding-block:14px}.nav-links{gap:clamp(10px,3vw,30px)}nav a{text-decoration:none;font-weight:650}.logo{font-size:1.4rem;color:var(--ink);display:flex;align-items:center;gap:8px}.logo::before{content:"";width:15px;height:15px;background:var(--teal);border-radius:50%;box-shadow:inset 0 0 0 4px var(--logo-inset)}
+.demo-banner{margin:0;background:var(--ink);color:var(--ground);font-size:.92rem;padding:8px 0;text-align:center}.tile span{display:block;margin-top:8px;color:var(--muted);font-size:.95rem}.wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}header{position:sticky;top:0;z-index:2;background:var(--ground);border-bottom:1px solid var(--line)}nav,.nav-links,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:12px}nav{justify-content:space-between;padding-block:14px}.nav-links{gap:clamp(10px,3vw,30px)}nav a{text-decoration:none;font-weight:650}.logo{font-size:1.4rem;color:var(--ink);display:flex;align-items:center;gap:8px}.logo::before{content:"";width:15px;height:15px;background:var(--teal);border-radius:50%;box-shadow:inset 0 0 0 4px var(--logo-inset)}
 section{padding-block:52px;scroll-margin-top:90px}.hero{padding-top:clamp(42px,8vw,105px)}.hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);align-items:center;gap:clamp(24px,7vw,95px)}.eyebrow{color:var(--teal);font-size:.76rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:15px}.lede{color:var(--muted);max-width:53ch;margin:20px 0 24px;font-size:1.08rem}.button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 15px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--teal);text-decoration:none;font-weight:700}.primary{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}.hero-stack{display:grid;gap:10px;padding:12px 0}.hero-stack .card:first-child{transform:rotate(-3deg);margin-right:12px}.hero-stack .card:last-child{transform:rotate(3deg);margin-left:12px}
 .stats,.evidence,.workflows{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:44px 0 0}.stats div,.tile,.queue,.card,.pilot,.workflow{background:var(--white);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.stats div,.tile,.workflow{padding:17px}.stats dt,.muted,.caption{color:var(--muted)}.stats dd{margin:3px 0 0;font:700 clamp(1rem,3vw,1.75rem)/1.25 var(--mono)}.risk-text,.money{color:var(--risk-ink)}.money,time{font-family:var(--mono)}.evidence,.workflows{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{display:grid;gap:12px;align-content:start}.tile strong{font-size:1.15rem;line-height:1.4}
 .demo{border-block:1px solid var(--line);background:var(--panel)}.demo-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:22px}.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.group{min-width:0}.group h3{margin-bottom:9px}.group .card+.card{margin-top:8px}.card{position:relative;padding:14px 14px 14px 19px;width:100%;text-align:left;color:var(--ink);min-width:0}.card::before{position:absolute;content:"";width:11px;height:16px;left:-1px;top:calc(50% - 8px);background:var(--notch,var(--ground));border:1px solid var(--line);border-left:0;border-radius:0 12px 12px 0}.board .card{--notch:var(--panel)}.card.risk{border-color:var(--coral)}button.card:hover,.action:hover{border-color:var(--teal)}.card-name{display:block;font-weight:750}.card-count,.stamp{display:block;color:var(--muted);font-size:.78rem}.stamp{margin-top:6px;font-weight:700}.risk .stamp{display:table;background:var(--risk-bg);border-left:3px solid var(--coral);color:var(--risk-ink);padding:2px 6px}.punches,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.punches{margin:10px 0}.legend{gap:8px 15px;margin-top:10px;color:var(--muted);font-size:.82rem}.legend span{display:inline-flex;align-items:center;gap:5px}.punch{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid var(--hole);border-radius:50%;flex:none}.punch.attended{background:var(--teal);border-color:var(--teal);}.punch.no_show,.punch.late_cancel{border:2px solid var(--coral);color:var(--risk-ink)}.punch.late_cancel{font-size:14px;line-height:1}
@@ -54,8 +54,9 @@ body.tour-open header{position:static}.tour-layer{position:fixed;inset:0;z-index
 <body>
 <header><nav class="wrap" aria-label="Main navigation">
 <a class="logo" href="#top">Full Course</a>
-<div class="nav-links"><a href="#why">Why</a><a href="#demo">Demo</a><a href="#setup">Clinic setup</a><a href="#pilot">Pilot</a></div>
+<div class="nav-links"><a href="#why">Why</a><a href="#demo">Demo</a><a href="#setup">Clinic setup</a><a href="#compliance">Compliance</a><a href="#pilot">Pilot</a></div>
 </nav></header>
+<p class="demo-banner" role="note"><span class="wrap">Demo only: every clinic, patient and message here is fictional. Nothing is sent or uploaded. Use fictional data only, never real patient information (PHI).</span></p>
 <main id="top">
 <section class="hero wrap">
 <div class="hero-grid">
@@ -102,7 +103,7 @@ body.tour-open header{position:static}.tour-layer{position:fixed;inset:0;z-index
 <div class="tools spot-target" id="tools" tabindex="-1">
 <p>Open a patient or action to approve or skip a message. Export the queue to save those decisions.</p>
 <button class="button" id="review-action" type="button">Review a queued action</button>
-<div class="buttons"><button class="button" id="load" type="button">Upload CSV</button><input id="upload" type="file" accept=".csv,text/csv" hidden><button class="button" id="sample-csv" type="button">Download sample CSV</button><button class="button" id="reset" type="button">Reset sample</button><button class="button primary" id="export" type="button">Export actions CSV</button></div>
+<p class="caption" style="margin-bottom:8px">Upload fictional data only. Real patient records must not go into this demo.</p><div class="buttons"><button class="button" id="load" type="button">Upload CSV</button><input id="upload" type="file" accept=".csv,text/csv" hidden><button class="button" id="sample-csv" type="button">Download sample CSV</button><button class="button" id="reset" type="button">Reset sample</button><button class="button primary" id="export" type="button">Export actions CSV</button></div>
 <details>
 <summary>What should my CSV look like?</summary>
 <p>Use one row per appointment and include all these column names. Each row needs a phone number or an email address.</p>
@@ -167,6 +168,24 @@ body.tour-open header{position:static}.tour-layer{position:fixed;inset:0;z-index
 </tbody></table>
 <p class="caption">Value protected is an estimate of value at stake. Suppressed actions contribute $0 to the total.</p>
 </section>
+<section class="wrap" id="compliance" aria-labelledby="compliance-heading">
+<h2 id="compliance-heading">Before real patient data</h2>
+<p class="caption" style="margin-bottom:18px">What a US clinic must settle first. This is a checklist, not legal advice.</p>
+<div class="evidence">
+<article class="tile"><strong>Appointment data is PHI</strong><span>For a US covered entity, appointment history tied to a patient is protected health information. Outside vendors who handle it for the clinic, such as a freelancer, an agency or a software tool, need a signed business associate agreement (BAA). The clinic's own staff do not.</span></article>
+<article class="tile"><strong>Every tool needs its own BAA</strong><span>GoHighLevel offers a paid HIPAA mode at agency level (reported at about $297 a month). It covers data inside GHL only. n8n, Zapier, Slack and Twilio each need their own BAA or must stay out of the flow. I have not confirmed n8n's BAA status.</span></article>
+<article class="tile"><strong>No clinical detail in texts</strong><span>Standard SMS is not secure. Texts never name a diagnosis, condition or treatment. Some actions still mention care-plan facts, such as visits remaining (dropout check-in) or a finished plan (review request), so a clinic should reword those. Moving them to ordinary email does not make them private; use a channel the clinic has approved for patient information.</span></article>
+<article class="tile"><strong>Consent and opt-out</strong><span>Texting needs a clear opt-out, and often opt-in, depending on the message type and country (TCPA in the US, CASL in Canada, PECR and GDPR in the UK and EU, with national variations). Routine booking reminders and reactivation campaigns are treated differently, so ask local counsel. US long-code senders also register for A2P 10DLC; toll-free and short codes have their own process. The demo already honours an SMS opt-out flag.</span></article>
+<article class="tile"><strong>Outside the US</strong><span>Other laws apply (UK GDPR, Australia's Privacy Act, Ontario's PHIPA as one Canadian example). Lower HIPAA friction, but not zero. Check with local counsel.</span></article>
+<article class="tile"><strong>My rule</strong><span>No real patient data in any trial until the BAAs are signed. Until then, trials run on fictional data.</span></article>
+</div>
+</section>
+<section class="wrap" id="agencies" aria-labelledby="agencies-heading">
+<h2 id="agencies-heading">For GoHighLevel agencies</h2>
+<p>Resell patient follow-up to the clinics you already serve. Six workflows (FC1 to FC6) were built in a GHL sandbox with fictional patients and saved as drafts. A few branches still need setup, for example the no-upcoming-appointment check in FC4. They have never run against a real clinic.</p>
+<p>I adapt them to your snapshot, your booking calendar and your tone, and hand over written setup notes. You keep the client relationship and your own branding.</p>
+<p style="margin-top:16px"><a class="button primary" href="https://www.upwork.com/freelancers/~018878ad6ed8f403ed" target="_blank" rel="noopener">Message Vel on Upwork</a></p>
+</section>
 <section class="wrap" id="faq">
 <h2>Frequently asked questions</h2>
 <details><summary>Will it text patients who opted out?</summary><p>No. Follow-ups may use email if an address is available. Otherwise the text action is suppressed.</p></details>
@@ -177,8 +196,8 @@ body.tour-open header{position:static}.tour-layer{position:fixed;inset:0;z-index
 </section>
 <section class="wrap" id="pilot"><div class="pilot">
 <h2>Pilot</h2><p><strong>First clinic free for 30 days in exchange for a testimonial and a referral</strong></p>
-<p>Then setup + monthly on the clinic’s own GHL or n8n.</p>
-<a class="button primary" href="https://github.com/velbergantin">Contact Vel on GitHub</a>
+<p>Then setup + monthly on the clinic’s own GHL or n8n. The pilot runs on fictional data until every agreement the setup needs (BAAs with each vendor that touches patient data) is in place.</p>
+<a class="button primary" href="https://www.upwork.com/freelancers/~018878ad6ed8f403ed" target="_blank" rel="noopener">Contact Vel on Upwork</a>
 </div></section>
 </main>
 <footer><div class="wrap">Full Course · portfolio demo by Vel. Clinic, patients and messages are fictional.</div></footer>
